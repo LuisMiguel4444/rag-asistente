@@ -48,6 +48,40 @@ llm = ChatGroq(model=config.LLM_MODEL, temperature=0).bind_tools(T.TOOLS)
 llm_final = ChatGroq(model=config.LLM_MODEL, temperature=0)   # sin tools: solo redacta la respuesta final
 
 
+RESPUESTA_VACIA = ("No logré generar una respuesta para esta pregunta (el modelo devolvió un texto vacío). "
+                   "Por favor, intente de nuevo o reformule la pregunta.")
+
+
+def _texto(ai) -> str:
+    """Texto de un AIMessage; `content` puede ser str o lista de bloques. Devuelve '' si está en blanco."""
+    contenido = ai.content
+    if isinstance(contenido, list):
+        contenido = "".join(b if isinstance(b, str) else b.get("text", "") for b in contenido)
+    return (contenido or "").strip()
+
+
+def _invocar(modelo, mensajes):
+    """Invoca el modelo con hasta 3 intentos. Devuelve (ai, error); exactamente uno de los dos es None."""
+    for intento in range(3):
+        try:
+            return modelo.invoke(mensajes), None
+        except Exception as e:
+            if intento == 2:
+                return None, f"Error del modelo: {e}"
+            if any(c in str(e) for c in ("rate_limit", "429", "413")):
+                print("  ⏳ Límite de tokens por minuto de Groq; esperando 30 s...")
+                time.sleep(30)
+
+
+def _mensajes_redaccion(historial, pregunta, resultados):
+    """Paso de redacción sin tools: se entregan los resultados ya obtenidos como texto y se pide responder."""
+    contexto = "\n\n=====\n\n".join(r[:2500] for r in resultados[-4:]) or "(no se obtuvo ningún resultado)"
+    return [SystemMessage(SYSTEM_PROMPT)] + historial[-6:] + [HumanMessage(
+        f"{pregunta}\n\nRESULTADOS DE TUS BÚSQUEDAS (ya no puedes hacer más):\n{contexto}\n\n"
+        "Responde ahora con esta información, siguiendo las reglas y cerrando con la sección Fuentes "
+        "(documento + páginas, y URLs si las hubo). Si algo no aparece en los resultados, dilo sin inventar.")]
+
+
 def responder(historial: list, pregunta: str, verbose: bool = True):
     """Devuelve (texto_respuesta, trazas). `historial` solo guarda pares pregunta/respuesta final."""
     mensajes = [SystemMessage(SYSTEM_PROMPT)] + historial[-6:] + [HumanMessage(pregunta)]
@@ -55,28 +89,25 @@ def responder(historial: list, pregunta: str, verbose: bool = True):
     for paso in range(config.MAX_PASOS_AGENTE):
         ultimo = paso == config.MAX_PASOS_AGENTE - 1
         if ultimo:
-            # Último paso: sin tools. Se entregan los resultados ya obtenidos como texto y se pide redactar.
-            contexto = "\n\n=====\n\n".join(r[:2500] for r in resultados[-4:]) or "(no se obtuvo ningún resultado)"
-            mensajes = ([SystemMessage(SYSTEM_PROMPT)] + historial[-6:] + [HumanMessage(
-                f"{pregunta}\n\nRESULTADOS DE TUS BÚSQUEDAS (ya no puedes hacer más):\n{contexto}\n\n"
-                "Responde ahora con esta información, siguiendo las reglas y cerrando con la sección Fuentes "
-                "(documento + páginas, y URLs si las hubo). Si algo no aparece en los resultados, dilo sin inventar.")])
-        modelo = llm_final if ultimo else llm
-        ai = None
-        for intento in range(3):
-            try:
-                ai = modelo.invoke(mensajes)
-                break
-            except Exception as e:
-                if intento == 2:
-                    return f"Error del modelo: {e}", trazas
-                if any(c in str(e) for c in ("rate_limit", "429", "413")):
-                    print("  ⏳ Límite de tokens por minuto de Groq; esperando 30 s...")
-                    time.sleep(30)
+            mensajes = _mensajes_redaccion(historial, pregunta, resultados)
+        ai, error = _invocar(llm_final if ultimo else llm, mensajes)
+        if error:
+            return error, trazas
         mensajes.append(ai)
         if ultimo or not ai.tool_calls:
-            historial += [HumanMessage(pregunta), AIMessage(ai.content)]
-            return ai.content, trazas
+            texto = _texto(ai)
+            if not texto and not ultimo:
+                # El modelo terminó sin tools y sin texto (pasa con gpt-oss en Groq): se fuerza la redacción.
+                if verbose:
+                    print("  ⚠️ Respuesta vacía del modelo; reintentando la redacción sin tools...")
+                ai, error = _invocar(llm_final, _mensajes_redaccion(historial, pregunta, resultados))
+                if error:
+                    return error, trazas
+                texto = _texto(ai)
+            if not texto:
+                return RESPUESTA_VACIA, trazas   # no se guarda en el historial un turno vacío
+            historial += [HumanMessage(pregunta), AIMessage(texto)]
+            return texto, trazas
         for call in ai.tool_calls:
             antes = len(T.FUENTES)
             tool = T.TOOLS_POR_NOMBRE.get(call["name"])
