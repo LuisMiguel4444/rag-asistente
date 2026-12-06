@@ -87,20 +87,56 @@ Claves gratuitas: Groq en console.groq.com, Tavily en app.tavily.com. **Nunca** 
 
 ## Ejemplo de uso
 
-> 🔴 **PENDIENTE:** pegar aquí una transcripción **real** de una ejecución (salida de `python asistente.py`), con la traza de tools y las fuentes. Formato esperado de la traza:
+Transcripción real de una ejecución de `python asistente.py`. Las líneas 🔧 TOOL son la traza que imprime el asistente: qué tool llamó, con qué argumentos y qué fuentes devolvió. El saludo se responde sin tools; la pregunta de tránsito consulta primero los PDFs.
 
 ```
-Tú: <pregunta>
+Tú: hola
+
+Lex: ¡Hola! Soy Lex, tu asistente especializado en normativa de tránsito y transporte de Colombia. Estoy aquí para ayudarte con cualquier duda que tengas sobre el Código Nacional de Tránsito, licencias de conducción, comparendos, sanciones y trámites relacionados. ¿En qué puedo asistirte hoy?
+
+Tú: quiero conocer cuanto tiempo puedo pertanecer estacionado en via publica sin problema
+
+  🔧 TOOL: buscar_en_documentos
+     args: {"consulta": "tiempo máximo estacionamiento vía pública", "k": 5}
+     fuentes: ['Ley-769-de-2002.pdf, pág. 55', 'Ley-769-de-2002.pdf, pág. 70', 'Ley-769-de-2002.pdf, pág. 57']
 
   🔧 TOOL: buscar_en_un_documento
-     args: {"documento": "...", "consulta": "..."}
-     fuentes: ['<documento>.pdf, pág. N']
-
-Lex: <respuesta>
-
-Fuentes
-- <documento>.pdf, pág. N
+     args: {"consulta": "tiempo máximo estacionamiento", "documento": "RESOLUCION_12379_DE_2012.pdf", "k": 5}
+     fuentes: ['RESOLUCION_12379_DE_2012.pdf, pág. 4', 'RESOLUCION_12379_DE_2012.pdf, pág. 25', 'RESOLUCION_12379_DE_2012.pdf, pág. 21']
 ```
+
+**Lex:**
+
+> *Tiempo máximo de estacionamiento en vía pública*
+>
+> En la normativa nacional (Código Nacional de Tránsito – Ley 769 de 2002) no se establece un límite de tiempo general para permanecer estacionado en la vía pública. Lo que sí se regula son las condiciones y los lugares donde el estacionamiento está permitido y las restricciones específicas en zonas donde está prohibido.
+>
+> | Norma | Disposición | Interpretación |
+> |-------|-------------|----------------|
+> | *Artículo 75* (pág. 55) | “En vías urbanas donde esté permitido el estacionamiento, se podrá hacerlo sobre el costado autorizado… a una distancia mínima de cinco (5) metros de la intersección.” | El estacionamiento está permitido siempre que se respete la ubicación señalizada; no se menciona un tiempo máximo. |
+> | *Artículo 79* (pág. 57) | “Cuando corresponda a zonas de estacionamiento prohibido, sólo podrá permanecer el tiempo necesario para su remolque, que no podrá ser superior a *treinta (30) minutos*.” | En zonas donde el estacionamiento está prohibido (por señalización o normativa local), el vehículo solo puede permanecer el tiempo estrictamente necesario para su remolque, con un tope de 30 min. |
+> | *Artículo 79* (pág. 57) – párrafo sobre reparaciones | “No se deben reparar vehículos en vías públicas… salvo emergencias… el vehículo se estacionará…”. | La reparación de vehículos en la vía pública está permitida solo en casos de emergencia y bajo condiciones especiales; no se fija un tiempo, pero la permanencia está supeditada a la urgencia. |
+>
+> ### ¿Qué implica esto para el conductor?
+>
+> 1. *En zonas donde el estacionamiento está permitido* (según la señalización municipal o distrital) no existe un límite de tiempo establecido por la Ley 769; sin embargo, la autoridad de tránsito local puede regularlo mediante señales específicas (por ejemplo, “estacionamiento máximo 2 h”).
+> 2. *En zonas de estacionamiento prohibido* (señalizadas como “No estacionar”, “Estacionamiento prohibido”, etc.) la única excepción es la remoción del vehículo, y esa remoción no puede exceder de *30 minutos*.
+> 3. *Para reparaciones de emergencia* el vehículo debe quedar en la posición más segura y con señalización adecuada; la permanencia está limitada al tiempo estrictamente necesario para la reparación o el remolque.
+>
+> ### Recomendación práctica
+>
+> - *Verifique siempre la señalización* del lugar donde piensa estacionar. Si la señal indica un límite de tiempo (por ejemplo, “máx 2 h”), ese es el tiempo que debe respetar.
+> - *En ausencia de señalización específica*, la permanencia no está limitada por la normativa nacional, pero debe evitarse el estacionamiento prolongado que pueda entorpecer la circulación o generar molestias a la comunidad.
+> - *En zonas prohibidas*, si necesita detenerse por una emergencia, asegúrese de que la permanencia no supere los 30 minutos y coloque las señales de advertencia requeridas.
+>
+> ---
+>
+> *Fuentes*
+>
+> - Ley-769-de-2002.pdf, Artículo 75, pág. 55.
+> - Ley-769-de-2002.pdf, Artículo 79, pág. 57.
+
+**Análisis del ejemplo:** el asistente consultó primero los PDFs, no usó la web y citó documento y página. La conclusión principal es correcta: la Ley 769 no fija un tiempo máximo general de estacionamiento. Sin embargo, el límite de 30 minutos del artículo 79 se refiere a un vehículo **varado o en reparación** en una zona de estacionamiento prohibido, no a cualquier vehículo estacionado; el punto 2 y la fila del artículo 79 lo presentan de forma más general de lo que dice la norma. Es el mismo tipo de error descrito en el informe (sección 5, «Otras observaciones», literal c).
 
 ## Batería de pruebas e informe
 
