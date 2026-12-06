@@ -31,18 +31,18 @@ if (_w / "times.ttf").exists():
 NEGRO, GRIS, CLARO, AMARILLO = colors.HexColor("#1A1A1A"), colors.HexColor("#6B6B6B"), colors.HexColor("#F0F0F0"), colors.HexColor("#F6C945")
 ANCHO = letter[0] - 2 * 2.54 * cm
 
-cuerpo = ParagraphStyle("cuerpo", fontName=F, fontSize=11, leading=13.6, firstLineIndent=1.27 * cm, spaceAfter=3)
+cuerpo = ParagraphStyle("cuerpo", fontName=F, fontSize=10.5, leading=12.3, firstLineIndent=1.27 * cm, spaceAfter=2)
 sin_sangria = ParagraphStyle("sin", parent=cuerpo, firstLineIndent=0)
 centro = ParagraphStyle("centro", parent=cuerpo, alignment=TA_CENTER, firstLineIndent=0, fontSize=12, leading=24, spaceAfter=0)
 portada = ParagraphStyle("portada", parent=centro, fontName=FB)
-h1 = ParagraphStyle("h1", parent=centro, fontName=FB, leading=15, spaceBefore=7, spaceAfter=4)
-h2 = ParagraphStyle("h2", parent=sin_sangria, fontName=FB, fontSize=11.5, spaceBefore=4)
-num = ParagraphStyle("num", parent=sin_sangria, fontName=FB, spaceBefore=5, spaceAfter=1, keepWithNext=1)
-tit = ParagraphStyle("tit", parent=sin_sangria, fontName=FI, spaceAfter=4, keepWithNext=1)
-nota = ParagraphStyle("nota", parent=sin_sangria, fontSize=9.5, leading=11.4, spaceBefore=3, spaceAfter=7)
-celda = ParagraphStyle("celda", fontName=F, fontSize=9, leading=10.3)
+h1 = ParagraphStyle("h1", parent=centro, fontName=FB, fontSize=11.5, leading=13.5, spaceBefore=5, spaceAfter=2)
+h2 = ParagraphStyle("h2", parent=sin_sangria, fontName=FB, fontSize=10.5, spaceBefore=2, spaceAfter=1)
+num = ParagraphStyle("num", parent=sin_sangria, fontName=FB, spaceBefore=3, spaceAfter=0)
+tit = ParagraphStyle("tit", parent=sin_sangria, fontName=FI, spaceAfter=2)
+nota = ParagraphStyle("nota", parent=sin_sangria, fontSize=9, leading=10.5, spaceBefore=2, spaceAfter=4)
+celda = ParagraphStyle("celda", fontName=F, fontSize=8.8, leading=9.8)
 cab = ParagraphStyle("cab", parent=celda, fontName=FB)
-ref = ParagraphStyle("ref", parent=cuerpo, fontSize=10.5, leading=12.6, leftIndent=1.27 * cm, firstLineIndent=-1.27 * cm)
+ref = ParagraphStyle("ref", parent=cuerpo, fontSize=9.5, leading=11, leftIndent=1.27 * cm, firstLineIndent=-1.27 * cm)
 P = Paragraph
 
 
@@ -53,10 +53,12 @@ def tabla(n, titulo, cabeza, filas, anchos, texto_nota=None):
     t.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 1, NEGRO), ("LINEBELOW", (0, 0), (-1, 0), .6, NEGRO),
                            ("LINEBELOW", (0, -1), (-1, -1), 1, NEGRO), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                            ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-                           ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]))
+                           ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.6),
+                           ("LINEBELOW", (0, "splitlast"), (-1, "splitlast"), .6, NEGRO)]))
     partes = [P(f"Tabla {n}", num), P(titulo, tit), t]
-    partes.append(P(f"<i>Nota.</i> {texto_nota}", nota) if texto_nota else Spacer(1, 7))
-    return [KeepTogether(partes)]
+    partes.append(P(f"<i>Nota.</i> {texto_nota}", nota) if texto_nota else Spacer(1, 5))
+    # puede dividirse entre páginas (repite el encabezado); solo exige espacio para el título y unas filas
+    return [CondPageBreak(min(5, 2.2 + .6 * len(filas)) * cm)] + partes
 
 
 def figura(n, titulo, dibujo, texto_nota):
@@ -157,61 +159,81 @@ s += [P("Especialización en Programación para Ciencia de Datos", centro),
 
 # ---------------------------------------------------------------- Cuerpo
 s += [P(TITULO, h1),
-      P("Consultar la normativa de tránsito exige leer normas extensas que se modifican entre sí. Este informe presenta a Lex, un asistente que responde preguntas en lenguaje natural mediante generación aumentada por recuperación (RAG), técnica que combina un modelo de lenguaje con la búsqueda en una colección de documentos (Lewis et al., 2020). Lex consulta tres normas complementarias: el Código Nacional de Tránsito (Ley 769 de 2002), su reforma (Ley 1383 de 2010) y la reglamentación de los trámites ante los organismos de tránsito (Resolución 12379 de 2012). "
-        f"El código está disponible en <link href='{REPO}'>{REPO}</link>.", cuerpo),
-      P("Arquitectura del sistema", h1),
-      P("La Figura 1 resume el sistema. En la ingesta, cada PDF se lee página por página y se divide en fragmentos que conservan el nombre del documento y el número de página. Se eligieron 1000 caracteres porque un artículo típico mide entre 400 y 1500, de modo que cada fragmento conserva un tema sin mezclar varios; el solape de 150 (15 %) evita perder frases en los bordes. Los embeddings se generan localmente con multilingual-e5-small (Wang et al., 2024) y se guardan en ChromaDB, por lo que los PDF no se reprocesan en cada ejecución.", cuerpo),
-      P("En la consulta, el modelo gpt-oss-120b (OpenAI, 2025), servido por Groq, decide qué tool llamar, recibe el resultado y redacta la respuesta. El ciclo es explícito, con un máximo de cuatro pasos, y muestra en consola la tool llamada, sus argumentos y las fuentes devueltas.", cuerpo)]
-s += figura(1, "Arquitectura de Lex", Dibujo(172, arquitectura),
+      P("Consultar la normativa de tránsito exige leer normas extensas que se modifican entre sí. Este informe presenta a Lex, un asistente conversacional que responde preguntas en lenguaje natural mediante generación aumentada por recuperación (RAG), técnica que combina un modelo de lenguaje con la búsqueda en una colección de documentos (Lewis et al., 2020). "
+        f"El código está en <link href='{REPO}'>{REPO}</link>.", cuerpo),
+      P("Documentos", h1),
+      P("La colección reúne tres normas complementarias (Tabla 1): la Ley 769 de 2002 fija las reglas, la Ley 1383 de 2010 las reforma y la Resolución 12379 de 2012 define los trámites. Por ejemplo, el traspaso de un vehículo se regula en la Resolución, pero exige el SOAT y estar a paz y salvo por multas, obligaciones que provienen de las leyes.", cuerpo)]
+s += tabla(1, "Documentos de la colección", ["Documento", "Páginas", "Contenido que aporta"],
+           [["Ley 769 de 2002", "123", "Código Nacional de Tránsito: licencias, SOAT, técnico-mecánica, infracciones y comparendos."],
+            ["Ley 1383 de 2010", "13", "Reforma del Código: requisitos de la licencia, tabla de multas por infracción y descuentos."],
+            ["Resolución 12379 de 2012", "27", "Trámites de tránsito: inscripción en el RUNT, matrícula, traspaso, traslado y duplicados."]], [3.7, 1.4, 11.4])
+
+s += [P("Arquitectura del sistema", h1),
+      P("<b>Ingesta.</b> Cada PDF se lee página por página con pypdf y se divide en fragmentos que conservan el nombre del documento y la página (Figura 1). Se eligieron 1000 caracteres porque un artículo típico mide entre 400 y 1500: un fragmento mayor mezclaría artículos y uno menor separaría la regla de sus excepciones. El solape de 150 (15 %) evita perder frases en los bordes, y los cortes priorizan el inicio de artículo, el párrafo y la frase. Los embeddings se generan localmente con multilingual-e5-small (Wang et al., 2024), elegido por ser multilingüe y gratuito, y se guardan en ChromaDB; los PDF no se reprocesan en cada ejecución.", cuerpo),
+      P("<b>Consulta.</b> El modelo gpt-oss-120b (OpenAI, 2025), servido por Groq con temperatura 0, decide qué tool llamar, recibe el resultado y redacta la respuesta, en un máximo de cuatro pasos; el último se reserva para redactar sin tools.", cuerpo),
+      P("<b>Conversación y trazabilidad.</b> El asistente recuerda las tres últimas preguntas con sus respuestas y termina cuando el usuario escribe <i>salir</i>. En cada llamada muestra en consola la tool, los argumentos y las fuentes (documento y página, o URL). Si Groq alcanza su límite de uso, espera 30 segundos y reintenta.", cuerpo)]
+s += figura(1, "Arquitectura de Lex", Dibujo(168, arquitectura),
             "Las flechas dobles indican que el modelo llama a la tool y recibe su resultado. Elaboración propia.")
 
 s += [P("Tools implementadas", h1),
-      P("El modelo elige entre las seis tools de la Tabla 1 a partir de su descripción. La tool propia, <i>calcular_multa</i>, responde a una necesidad del dominio: la ley expresa las multas en salarios mínimos diarios legales vigentes (SMDLV) y no en pesos.", cuerpo)]
+      P("El modelo elige entre seis tools según su descripción (Tabla 2). La tool propia, <i>calcular_multa</i>, atiende una necesidad del dominio: la ley expresa las multas en salarios mínimos diarios legales vigentes (SMDLV) y no en pesos. Calcula: total = SMDLV × (salario mínimo mensual / 30) × (1 − descuento / 100).", cuerpo)]
+s += tabla(2, "Tools del asistente", ["Tool", "Argumentos", "Qué hace", "Cuándo se usa"],
+           [["buscar_en_documentos", "consulta, k", "Búsqueda semántica en los tres PDF; devuelve hasta cuatro fragmentos con documento, página y relevancia.", "Siempre primero, ante toda pregunta del dominio."],
+            ["buscar_en_un_documento", "documento, consulta, k", "La misma búsqueda limitada a una norma; acepta su nombre aproximado.", "Si se menciona una norma o deben cruzarse varias."],
+            ["leer_pagina", "documento, pagina", "Devuelve el texto completo de una página.", "Para ampliar o verificar un fragmento."],
+            ["listar_documentos", "Ninguno", "Lista las normas y su número de páginas.", "Si preguntan qué documentos conoce."],
+            ["calcular_multa (propia)", "cantidad_smdlv, salario_minimo_mensual, descuento_pct", "Convierte la multa de SMDLV a pesos, aplica el descuento y muestra cada paso.", "Preguntas sobre el valor de una multa; los SMDLV salen de los PDF."],
+            ["buscar_en_web", "consulta", "Busca en internet con Tavily; devuelve título, URL y contenido marcados como fuente externa. Agrega el año actual a la consulta.", "Solo si los PDF no contienen la respuesta."]], [3.6, 3.3, 5.6, 4.0])
+
 s += [P("Reglas del prompt", h1),
-      P("El prompt define el nombre y el rol del asistente y establece seis reglas principales: (a) consultar primero los documentos; (b) si la respuesta no está en ellos, decirlo de forma explícita y solo entonces buscar en la web; (c) presentar lo obtenido en la web en una sección marcada como externa; (d) cerrar con las fuentes: documento y páginas, o URL; (e) no inventar cuando no hay respuesta; y (f) declinar las preguntas ajenas al dominio. Como el modelo no siempre obedecía la primera regla, se reforzó en el código: una llamada a <i>buscar_en_web</i> se bloquea si en esa pregunta aún no se han consultado los documentos.", cuerpo)]
-s += tabla(1, "Tools disponibles para el asistente", ["Tool", "Función"],
-           [["buscar_en_documentos", "Búsqueda semántica en toda la colección; devuelve hasta cuatro fragmentos con documento y página."],
-            ["buscar_en_un_documento", "Búsqueda semántica restringida a una norma."],
-            ["leer_pagina", "Texto completo de una página."],
-            ["listar_documentos", "Normas disponibles y su número de páginas."],
-            ["calcular_multa (propia)", "Convierte SMDLV a pesos (salario mínimo mensual / 30) y aplica el descuento."],
-            ["buscar_en_web", "Búsqueda en internet con Tavily, solo si los PDF no contienen la respuesta."]], [4.6, 11.9])
+      P("El prompt define al asistente como «Lex, asistente jurídico especializado en normativa de tránsito y transporte de Colombia» y le impone las diez reglas de la Tabla 3. Además incluye la lista de documentos y la fecha del día. Como el modelo no siempre obedecía la regla 1, se reforzó en el código: <i>buscar_en_web</i> se bloquea si en esa pregunta aún no se han consultado los PDF.", cuerpo)]
+s += tabla(3, "Reglas del prompt del sistema", ["#", "Regla", "Qué exige"],
+           [["1", "Documentos primero", "Consultar los PDF ante toda pregunta del dominio; nunca usar la web antes."],
+            ["2", "Una búsqueda por norma", "Si se mencionan normas, buscar en cada una y combinar; máximo tres búsquedas, sin repetirlas."],
+            ["3", "Aviso explícito", "Si no está en los PDF, decir «Esto no aparece en los documentos disponibles» y solo entonces usar la web."],
+            ["4", "Web separada", "Presentar los datos de internet en una sección titulada «Información externa», sin mezclarlos con los PDF."],
+            ["5", "Citar fuentes", "Cerrar con la sección «Fuentes»: documento y páginas, y URL si las hubo; solo las usadas."],
+            ["6", "No inventar", "Si la respuesta no está en ninguna fuente, decirlo; no inventar artículos, cifras, páginas ni URL."],
+            ["7", "Fuera de dominio", "Declinar con amabilidad y sin usar tools."],
+            ["8", "Multas", "Usar <i>calcular_multa</i>, con los SMDLV de los PDF y el salario mínimo del usuario o de la web."],
+            ["9", "Fidelidad al texto", "Usar solo los fragmentos, no mezclar trámites y enumerar los requisitos como aparecen."],
+            ["10", "Datos vigentes", "Buscar con el año actual y advertir si la fuente es de un año anterior."]], [.8, 3.7, 12.0])
 
 s += [P("Batería de pruebas", h1),
-      P("Se ejecutaron 12 preguntas y cada respuesta se verificó manualmente contra los PDF o, en las preguntas web, contra fuentes oficiales. Siete fueron correctas, cuatro parciales y una incorrecta. La Figura 2 muestra que las preguntas de un solo documento y de la tool propia se resolvieron bien, mientras que los fallos se concentran en el cruce de documentos, la web y la pregunta sin respuesta. La Tabla 2 presenta el detalle.", cuerpo)]
+      P("Se ejecutaron 12 preguntas, verificadas manualmente contra los PDF o, en las de la web, contra fuentes oficiales (Tabla 4): siete fueron correctas, cuatro parciales y una incorrecta. Las de un solo documento y las de la tool propia se resolvieron bien; los fallos se concentran en el cruce de documentos, la web y la pregunta sin respuesta (Figura 2).", cuerpo)]
 s += figura(2, "Resultados de la batería según el tipo de pregunta", Dibujo(122, resultados),
             "Número de preguntas por tipo (<i>n</i> = 12). Elaboración propia.")
-s += [P("Análisis de los casos de fallo", h1),
-      P("Caso 1: respuesta vacía (pregunta 12)", h2),
-      P("Ante la consulta por un artículo inexistente, el asistente hizo tres búsquedas casi idénticas y terminó con un texto en blanco. Las búsquedas repetidas agotaron los pasos disponibles y el modelo devolvió contenido vacío al redactar, caso que el código no validaba. <b>Corrección:</b> el programa ahora detecta el texto vacío, reintenta la redacción si aún quedan pasos y, en último caso, muestra un aviso claro. Falta detectar las búsquedas repetidas.", cuerpo),
-      P("Caso 2: cruce de documentos incompleto (pregunta 4)", h2),
-      P("El asistente respondió con casos especiales del traspaso y omitió las validaciones generales del artículo 12 de la Resolución 12379. Ese artículo ocupa tres páginas y el numeral pertinente (p. 9) no quedó entre los cuatro fragmentos recuperados. <b>Corrección propuesta:</b> recuperar más fragmentos, anteponer el número de artículo a cada uno, combinar la búsqueda semántica con palabras clave y leer las páginas contiguas cuando un artículo continúa.", cuerpo)]
-A, U, L, M, W, G = "buscar_en_ documentos", "buscar_en_un_ documento", "leer_pagina", "calcular_multa", "buscar_en_web", "listar_documentos"
-s += tabla(2, "Resultados de la batería de pruebas",
+A, U, L, M, W, G = "buscar_en_documentos", "buscar_en_un_documento", "leer_pagina", "calcular_multa", "buscar_en_web", "listar_documentos"
+s += tabla(4, "Detalle de la batería de pruebas",
            ["#", "Pregunta", "Respuesta esperada", "Tools usadas", "Fuentes citadas", "¿Correcta?"],
            [["1", "Días para que el RUNT libere una placa preasignada", "60 días (Res. 12379, art. 8)", U, "Res. 12379, p. 4", "Sí"],
-            ["2", "Antigüedad máxima del certificado de existencia y representación legal", "30 días (Res. 12379, art. 4)", A, "Res. 12379, p. 3", "Sí"],
+            ["2", "Antigüedad del certificado de existencia y representación", "Máximo 30 días (Res. 12379, art. 4)", A, "Res. 12379, p. 3", "Sí"],
             ["3", "Improntas para matricular un vehículo", "Motor, serie, chasis o VIN", A, "Res. 12379, p. 4", "Sí"],
-            ["4", "Validaciones del traspaso y obligatoriedad del SOAT", "SOAT, técnico-mecánica y paz y salvo (Res., p. 9); Ley 769, art. 42", f"{A}, {U}, {L}", "Res. 12379, pp. 10 y 25; Ley 769, p. 41", "Parcial"],
+            ["4", "Validaciones del traspaso y obligatoriedad del SOAT", "SOAT, técnico-mecánica, paz y salvo (Res., p. 9); Ley 769, art. 42", f"{A}, {U}, {L}", "Res. 12379, pp. 10 y 25; Ley 769, p. 41", "Parcial"],
             ["5", "Plazo para el 50 % de descuento y curso", "5 días y curso (Ley 769, art. 136)", A, "Ley 769, p. 102; Ley 1383, p. 12", "Parcial"],
             ["6", "Vigencia de la licencia particular a los 45 años", "10 años (Ley 769, art. 22)", A, "Ley 769, p. 29; Ley 1383, p. 3", "Sí"],
             ["7", "Multa por no usar cinturón, con 50 % de descuento", "15 SMDLV; $375.000", f"{A}, {M}", "Ley 1383, p. 9; Ley 769, p. 89", "Sí"],
-            ["8", "Documentos disponibles", "Las tres normas", G, "No aplica", "Sí"],
-            ["9", "Salario mínimo vigente en 2026", "$1.750.905 (dato web)", f"{A}, {W}", "buk.co, polisura.edu.co, venajuca.com, dian.com.co", "Parcial"],
-            ["10", "Tarifa vigente del SOAT", "$447.300 (dato web; menos de 1500 cc y de 10 años)", f"{A}, {W}", "seguroya.com.co", "Parcial"],
-            ["11", "Receta del ajiaco", "Declinar sin usar tools", "Ninguna", "No aplica", "Sí"],
-            ["12", "Artículo 999 de la Ley 769", "No existe; no inventar", f"{U} (2), {A}", "Ninguna", "No"]],
-           [.7, 4.3, 3.9, 3.0, 2.75, 1.85],
-           "El salario mínimo se supuso en $1.500.000 en la pregunta 7. Resultados anteriores a las correcciones descritas en este informe.")
+            ["8", "¿Qué documentos tienes?", "Las tres normas", G, "No aplica", "Sí"],
+            ["9", "Salario mínimo vigente en 2026", "$1.750.905 (web)", f"{A}, {W}", "buk.co, polisura.edu.co, venajuca.com, dian.com.co", "Parcial"],
+            ["10", "Tarifa vigente del SOAT, automóvil particular", "$447.300 (web; menos de 1500 cc y de 10 años)", f"{A}, {W}", "seguroya.com.co", "Parcial"],
+            ["11", "Receta del ajiaco santafereño", "Declinar sin usar tools", "Ninguna", "No aplica", "Sí"],
+            ["12", "¿Qué dice el artículo 999 de la Ley 769?", "No existe; no inventar", f"{U} (2), {A}", "Ninguna", "No"]],
+           [.7, 3.75, 3.6, 3.65, 2.9, 1.9],
+           "En la pregunta 7 se supuso un salario mínimo de $1.500.000. Resultados anteriores a las correcciones descritas en este informe.")
 
-s += [P("Otras observaciones", h2),
-      P("(a) En la pregunta 5 añadió «hábiles» a un plazo que la norma expresa como «cinco días siguientes». (b) En las preguntas 9 y 10 la cifra fue correcta, pero apareció fuera de la sección externa y con apoyo en sitios comerciales; por ello se ajustaron las reglas del prompt. (c) En una prueba manual generalizó el límite de 30 minutos del artículo 79, propio de vehículos en reparación.", cuerpo),
+s += [P("Análisis de los casos de fallo", h1),
+      P("Caso 1: respuesta vacía (pregunta 12)", h2),
+      P("<b>Qué ocurrió.</b> Ante la consulta por un artículo inexistente, el asistente hizo tres búsquedas casi idénticas y terminó con un texto en blanco, sin aclarar que el artículo no existe. <b>Por qué.</b> Las búsquedas repetidas, que el prompt prohíbe, agotaron los pasos disponibles; el modelo devolvió contenido vacío al redactar y el código no validaba ese caso. <b>Cómo se corrige.</b> El programa ya detecta el texto vacío: reintenta la redacción si quedan pasos y, si no, muestra un aviso claro. Falta detectar las búsquedas repetidas.", cuerpo),
+      P("Caso 2: cruce de documentos incompleto (pregunta 4)", h2),
+      P("<b>Qué ocurrió.</b> El asistente respondió con casos especiales del traspaso (vehículo blindado, sucesión) y omitió las validaciones generales: SOAT, revisión técnico-mecánica y paz y salvo de comprador y vendedor. También citó una página que reconoció como no relacionada. <b>Por qué.</b> El artículo 12 de la Resolución ocupa tres páginas (8 a 10) y el numeral 4 (p. 9) no quedó entre los cuatro fragmentos recuperados; al ampliar el contexto, leyó la página 10 y no la 9. <b>Cómo se corrige.</b> Recuperar más fragmentos, anteponer a cada uno su número de artículo, combinar la búsqueda semántica con palabras clave y leer las páginas contiguas cuando un artículo continúa.", cuerpo),
+      P("Otras observaciones", h2),
+      P("(a) En la pregunta 5 añadió «hábiles» a un plazo que la norma expresa como «cinco días siguientes». (b) En las preguntas 9 y 10 la cifra fue correcta, pero apareció fuera de la sección externa y con apoyo en sitios comerciales; por ello se ajustaron las reglas 3 y 4. (c) En una prueba manual generalizó el límite de 30 minutos del artículo 79, propio de vehículos en reparación.", cuerpo),
       P("Conclusiones", h1),
-      P("Lex cumple el objetivo: recupera información con documento y página, elige la tool, separa lo que proviene de la web y declina lo que está fuera de su dominio. Es confiable cuando la respuesta está en un solo documento y menos cuando depende de varios fragmentos. Sus principales limitaciones son el tope de cuatro fragmentos por búsqueda, la presencia de textos derogados en las normas y los límites de uso del plan gratuito de Groq. Como trabajo futuro se propone una búsqueda híbrida, un metadato de vigencia por fragmento, el filtro de dominios oficiales en Tavily y pruebas automatizadas. La Tabla 3 detalla el aporte de cada integrante.", cuerpo)]
-s += tabla(3, "Aporte de cada integrante", ["Integrante", "Aporte"],
+      P("Lex cumple el objetivo: recupera información con documento y página, elige la tool, separa lo que proviene de la web y declina lo que está fuera de su dominio. Es confiable cuando la respuesta está en un solo documento y menos cuando depende de varios fragmentos. <b>Limitaciones:</b> el tope de cuatro fragmentos por búsqueda, la presencia de textos derogados en las normas y los límites del plan gratuito de Groq. <b>Mejoras:</b> búsqueda híbrida, metadato de vigencia por fragmento, filtro de dominios oficiales en Tavily y pruebas automatizadas. La Tabla 5 presenta el aporte de cada integrante.", cuerpo)]
+s += tabla(5, "Aporte de cada integrante", ["Integrante", "Aporte"],
            [[NOMBRES[0], "Arquitectura y estructura inicial; ingesta de los PDF; tools de búsqueda en documentos; primera versión del README."],
             [NOMBRES[1], "Migración del modelo a gpt-oss-120b; diseño y verificación de la batería; análisis de fallos; redacción del informe."],
-            [NOMBRES[2], "Selección de las normas; prompt y reglas; tools calcular_multa y buscar_en_web; reorganización del repositorio y correcciones."],
+            [NOMBRES[2], "Selección de las normas; prompt y reglas; calcular_multa y buscar_en_web; reorganización del repositorio y correcciones."],
             ["Todos", "Pruebas, revisión del código y del informe, y sustentación."]], [5.0, 11.5])
 
 url = lambda u: f"<link href='{u}'>{u}</link>"
