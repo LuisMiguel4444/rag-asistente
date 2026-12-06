@@ -23,8 +23,10 @@ REGLAS OBLIGATORIAS
    y combina. Haz como máximo 3 búsquedas por pregunta y luego responde; no repitas búsquedas parecidas.
 3. Si tras consultar los documentos la respuesta NO está (fragmentos irrelevantes o relevancia baja),
    dilo EXPLÍCITAMENTE ("Esto no aparece en los documentos disponibles") y SOLO ENTONCES usa `buscar_en_web`.
+   Cuando uses la web, la PRIMERA frase de tu respuesta debe ser "Esto no aparece en los documentos disponibles."
 4. Todo dato proveniente de la web debe presentarse en una sección separada titulada
-   "Información externa (web, no proviene de los documentos)". Nunca la mezcles con lo de los PDFs.
+   "Información externa (web, no proviene de los documentos)". Nunca la mezcles con lo de los PDFs:
+   ningún dato de la web (ni siquiera la cifra principal) puede aparecer fuera de esa sección.
 5. Termina SIEMPRE cada respuesta con una sección "Fuentes" que liste: documento + páginas consultadas
    y, si las hubo, las URLs. No cites fuentes que no usaste.
 6. Si la respuesta no está ni en los documentos ni en la web, dilo sin inventar. Nunca inventes artículos,
@@ -47,6 +49,12 @@ SYSTEM_PROMPT += (f"\n\nFecha de hoy: {datetime.date.today():%d/%m/%Y}. El año 
 llm = ChatGroq(model=config.LLM_MODEL, temperature=0).bind_tools(T.TOOLS)
 llm_final = ChatGroq(model=config.LLM_MODEL, temperature=0)   # sin tools: solo redacta la respuesta final
 
+
+# Regla 1 del prompt reforzada en código: la web solo se permite después de consultar los documentos.
+TOOLS_DOCUMENTOS = {"buscar_en_documentos", "buscar_en_un_documento", "leer_pagina"}
+AVISO_WEB_BLOQUEADA = ("BLOQUEADO: no puedes usar buscar_en_web sin consultar antes los documentos (regla 1). "
+                       "Llama primero a buscar_en_documentos (o buscar_en_un_documento). Si la respuesta no está "
+                       "en los documentos, dilo explícitamente y solo entonces usa buscar_en_web.")
 
 RESPUESTA_VACIA = ("No logré generar una respuesta para esta pregunta (el modelo devolvió un texto vacío). "
                    "Por favor, intente de nuevo o reformule la pregunta.")
@@ -86,6 +94,7 @@ def responder(historial: list, pregunta: str, verbose: bool = True):
     """Devuelve (texto_respuesta, trazas). `historial` solo guarda pares pregunta/respuesta final."""
     mensajes = [SystemMessage(SYSTEM_PROMPT)] + historial[-6:] + [HumanMessage(pregunta)]
     trazas, resultados = [], []
+    consulto_documentos = False   # ¿ya se buscó en los PDFs en esta pregunta?
     for paso in range(config.MAX_PASOS_AGENTE):
         ultimo = paso == config.MAX_PASOS_AGENTE - 1
         if ultimo:
@@ -108,7 +117,16 @@ def responder(historial: list, pregunta: str, verbose: bool = True):
                 return RESPUESTA_VACIA, trazas   # no se guarda en el historial un turno vacío
             historial += [HumanMessage(pregunta), AIMessage(texto)]
             return texto, trazas
+        # Una búsqueda en documentos pedida en este mismo paso también cuenta.
+        consulto_documentos = consulto_documentos or any(c["name"] in TOOLS_DOCUMENTOS for c in ai.tool_calls)
         for call in ai.tool_calls:
+            if call["name"] == "buscar_en_web" and not consulto_documentos:
+                trazas.append({"tool": call["name"], "args": call["args"], "fuentes": [], "bloqueada": True})
+                if verbose:
+                    print("\n  ⛔ TOOL BLOQUEADA: buscar_en_web (primero hay que consultar los documentos)")
+                    print(f"     args: {json.dumps(call['args'], ensure_ascii=False)}")
+                mensajes.append(ToolMessage(content=AVISO_WEB_BLOQUEADA, tool_call_id=call["id"]))
+                continue
             antes = len(T.FUENTES)
             tool = T.TOOLS_POR_NOMBRE.get(call["name"])
             try:
