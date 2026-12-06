@@ -136,7 +136,7 @@ Tú: quiero conocer cuanto tiempo puedo pertanecer estacionado en via publica si
 > - Ley-769-de-2002.pdf, Artículo 75, pág. 55.
 > - Ley-769-de-2002.pdf, Artículo 79, pág. 57.
 
-**Análisis del ejemplo:** el asistente consultó primero los PDFs, no usó la web y citó documento y página. La conclusión principal es correcta: la Ley 769 no fija un tiempo máximo general de estacionamiento. Sin embargo, el límite de 30 minutos del artículo 79 se refiere a un vehículo **varado o en reparación** en una zona de estacionamiento prohibido, no a cualquier vehículo estacionado; el punto 2 y la fila del artículo 79 lo presentan de forma más general de lo que dice la norma. Es el mismo tipo de error descrito en el informe (sección 5, «Otras observaciones», literal c).
+**Análisis del ejemplo:** el asistente consultó primero los PDFs, no usó la web y citó documento y página. La conclusión principal es correcta: la Ley 769 no fija un tiempo máximo general de estacionamiento. Sin embargo, el límite de 30 minutos del artículo 79 se refiere a un vehículo **varado o en reparación** en una zona de estacionamiento prohibido, no a cualquier vehículo estacionado; el punto 2 y la fila del artículo 79 lo presentan de forma más general de lo que dice la norma. Es el mismo tipo de error descrito en el informe («Análisis de los casos de fallo», «Otras observaciones», literal c).
 
 ## Batería de pruebas e informe
 
