@@ -1,5 +1,4 @@
-"""Genera informe/Informe_tecnico_Lex.pdf.  Uso: pip install reportlab && python generar_informe.py
-Edite NOMBRES antes de ejecutar."""
+"""Genera informe/Informe_tecnico_Lex.pdf.  Uso: pip install reportlab && python informe/generar_informe.py"""
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_JUSTIFY
@@ -8,13 +7,14 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-NOMBRES = ["David Leonardo Rojas", "NOMBRE COMPLETO 2", "NOMBRE COMPLETO 3"]   # <-- EDITAR los nombres 2 y 3
-# Aporte de cada integrante (mismo orden que NOMBRES). EDITAR los de sus compañeros.
+NOMBRES = ["Luis Miguel Rodriguez Barreto", "David Leonardo Rojas Leon", "Diomer Alfonso Sandoval Alarcon"]
+# Aporte de cada integrante (mismo orden que NOMBRES).
 APORTES = [
-    "migración del modelo de Groq (error 404 por retiro de llama-3.3-70b-versatile) a gpt-oss-120b; ejecución de la ingesta, del asistente y de la batería de 12 preguntas; verificación manual de resultados; informe técnico; ramas, commits y pull request.",
-    "(por completar: cada integrante escribe aquí su aporte)",
-    "(por completar: cada integrante escribe aquí su aporte)",
+    "diseño de la arquitectura y estructura inicial del proyecto; ingesta de los PDFs (lectura página por página, chunking 1000/150, embeddings y ChromaDB); tools de búsqueda en documentos (buscar_en_documentos, buscar_en_un_documento, leer_pagina); primera versión del README.",
+    "migración del modelo de Groq a gpt-oss-120b; diseño de la batería de 12 preguntas y verificación de las respuestas contra los PDFs; análisis de los casos de fallo; redacción del informe técnico.",
+    "selección de las tres normas y análisis de cómo se complementan; prompt del sistema y reglas del asistente (citar fuentes, usar la web solo como último recurso); tool propia calcular_multa y búsqueda web con Tavily; reorganización del repositorio y corrección de la respuesta vacía.",
 ]
+APORTE_COMUN = ("Todos", "pruebas del asistente, revisión del código y del informe, y preparación de la sustentación.")
 REPO = "https://github.com/LuisMiguel4444/rag-asistente"
 SALIDA = Path(__file__).parent / "Informe_tecnico_Lex.pdf"
 
@@ -83,7 +83,7 @@ s += [P("5. An&aacute;lisis de dos casos de fallo", H),
 s += [P("6. Conclusiones", H),
       P("Lex cumple lo esencial: recupera informaci&oacute;n con documento y p&aacute;gina, elige la tool adecuada (la tool propia calcul&oacute; correctamente la multa), usa la web solo cuando los PDFs no responden y declina lo que est&aacute; fuera de dominio. Las preguntas de un solo documento salieron bien; los fallos se concentran en preguntas que dependen de varios fragmentos contiguos, en el manejo de casos sin respuesta y en el cumplimiento estricto de las reglas de marcado de fuentes web.", B),
       P("<b>Limitaciones:</b> la Ley 769 trae junto al texto vigente el &laquo;texto anterior&raquo; de cada art&iacute;culo y la Ley 1383 contiene redacciones luego reformadas, lo que puede producir respuestas con versiones desactualizadas; la b&uacute;squeda devuelve m&aacute;ximo 4 fragmentos; los l&iacute;mites de tokens de Groq obligan a esperas. <b>Mejoras:</b> los ajustes descritos en los dos casos, metadato de vigencia en cada chunk, filtro de dominios oficiales en Tavily y pruebas automatizadas. <b>Aporte de cada integrante:</b>", B),
-      tabla([[n, a] for n, a in zip(NOMBRES, APORTES)], [4.5 * cm, 13.0 * cm], ["Integrante", "Aporte"]),
+      tabla([[n, a] for n, a in zip(NOMBRES, APORTES)] + [list(APORTE_COMUN)], [4.5 * cm, 13.0 * cm], ["Integrante", "Aporte"]),
       Spacer(1, 4),
       P("<b>Uso de IA:</b> se us&oacute; Claude (Anthropic) para generar el esqueleto del c&oacute;digo, el dise&ntilde;o de la bater&iacute;a y el an&aacute;lisis de resultados; el grupo ejecut&oacute;, prob&oacute; y verific&oacute; manualmente cada respuesta.", B)]
 
