@@ -83,9 +83,7 @@ s += [P("5. An&aacute;lisis de dos casos de fallo", H),
 s += [P("6. Conclusiones", H),
       P("Lex cumple lo esencial: recupera informaci&oacute;n con documento y p&aacute;gina, elige la tool adecuada (la tool propia calcul&oacute; correctamente la multa), usa la web solo cuando los PDFs no responden y declina lo que est&aacute; fuera de dominio. Las preguntas de un solo documento salieron bien; los fallos se concentran en preguntas que dependen de varios fragmentos contiguos, en el manejo de casos sin respuesta y en el cumplimiento estricto de las reglas de marcado de fuentes web.", B),
       P("<b>Limitaciones:</b> la Ley 769 trae junto al texto vigente el &laquo;texto anterior&raquo; de cada art&iacute;culo y la Ley 1383 contiene redacciones luego reformadas, lo que puede producir respuestas con versiones desactualizadas; la b&uacute;squeda devuelve m&aacute;ximo 4 fragmentos; los l&iacute;mites de tokens de Groq obligan a esperas. <b>Mejoras:</b> los ajustes descritos en los dos casos, metadato de vigencia en cada chunk, filtro de dominios oficiales en Tavily y pruebas automatizadas. <b>Aporte de cada integrante:</b>", B),
-      tabla([[n, a] for n, a in zip(NOMBRES, APORTES)] + [list(APORTE_COMUN)], [4.5 * cm, 13.0 * cm], ["Integrante", "Aporte"]),
-      Spacer(1, 4),
-      P("<b>Uso de IA:</b> se us&oacute; Claude (Anthropic) para generar el esqueleto del c&oacute;digo, el dise&ntilde;o de la bater&iacute;a y el an&aacute;lisis de resultados; el grupo ejecut&oacute;, prob&oacute; y verific&oacute; manualmente cada respuesta.", B)]
+      tabla([[n, a] for n, a in zip(NOMBRES, APORTES)] + [list(APORTE_COMUN)], [4.5 * cm, 13.0 * cm], ["Integrante", "Aporte"])]
 
 doc = SimpleDocTemplate(str(SALIDA), pagesize=letter, leftMargin=1.6*cm, rightMargin=1.6*cm, topMargin=1.4*cm, bottomMargin=1.4*cm,
                         title="Informe tecnico - Lex", author=", ".join(NOMBRES))
