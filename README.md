@@ -5,11 +5,14 @@ Decide por sí mismo qué _tool_ usar (documentos, web con Tavily o tools propia
 
 > Taller final – Aprendizaje Automático I – Especialización en Programación para Ciencia de Datos, UPTC.
 
-## Integrantes
+## Integrantes y aportes
 
-- Luis Miguel Rodriguez (GitHub: [@LuisMiguel4444](https://github.com/LuisMiguel4444))
-- David Leonardo Rojas Leon
-- NOMBRE COMPLETO 3 — _completar_
+| Integrante | Aporte |
+| --- | --- |
+| Luis Miguel Rodriguez Barreto ([@LuisMiguel4444](https://github.com/LuisMiguel4444)) | Diseño de la arquitectura y estructura inicial del proyecto; ingesta de los PDFs (lectura página por página, chunking 1000/150, embeddings y ChromaDB); tools de búsqueda en documentos (`buscar_en_documentos`, `buscar_en_un_documento`, `leer_pagina`); primera versión del README. |
+| David Leonardo Rojas Leon ([@DavidLeoRojas](https://github.com/DavidLeoRojas)) | Migración del modelo de Groq a `gpt-oss-120b`; diseño de la batería de 12 preguntas y verificación de las respuestas contra los PDFs; análisis de los casos de fallo; redacción del informe técnico. |
+| Diomer Alfonso Sandoval Alarcon ([@D10M3R](https://github.com/D10M3R)) | Selección de las tres normas y análisis de cómo se complementan; prompt del sistema y reglas del asistente (citar fuentes, usar la web solo como último recurso); tool propia `calcular_multa` y búsqueda web con Tavily; reorganización del repositorio y corrección de la respuesta vacía. |
+| Todos | Pruebas del asistente, revisión del código y del informe, y preparación de la sustentación. |
 
 ## Documentos usados
 
